@@ -1,0 +1,4 @@
+{
+  "families": ["claude","gpt","codex","gemini","grok","deepseek","qwen","kimi","glm","llama","mistral","devstral","codestral","composer","cursor"],
+  "words": ["mini","pro","flash","max","opus","sonnet","haiku","fable","codex","preview","thinking","high","low","medium","fast","latest","turbo","nano","lite","instruct","coder","neon","carbon","hydrogen","helium","orchestrator","oss","code","air","image","ultra","beta","experimental","tiered","astra","sol","luna","terra","customtools","chat","reasoner","reasoning","exp","small","large","plus","instant","spark","vision","auto","xhigh","long","distill","base","next","4o","1m","8k","16k","32k","128k"]
+}

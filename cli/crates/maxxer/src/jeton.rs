@@ -1,0 +1,132 @@
+//! Rangement du jeton machine : trousseau du système ; sur un Linux sans
+//! trousseau, fichier `token` en 0600 dans le dossier de données.
+
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use crate::etat::remplacer;
+
+const SERVICE: &str = "maxxer";
+const COMPTE: &str = "jeton-machine";
+
+/// Où le jeton a été rangé.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Rangement {
+    Trousseau,
+    Fichier,
+}
+
+pub trait Magasin {
+    fn lire(&self) -> Result<Option<String>, String>;
+    fn ranger(&self, jeton: &str) -> Result<Rangement, String>;
+    /// Le jeton est-il dans un fichier, faute de trousseau ?
+    fn en_fichier(&self) -> bool {
+        false
+    }
+}
+
+pub struct Systeme {
+    fichier: PathBuf,
+    /// Témoin vide : le jeton a été rangé dans le trousseau.
+    temoin: PathBuf,
+    /// `MAXXER_TOKEN_STORE=file`, pour les tests : ignoré par un binaire de
+    /// production.
+    fichier_seul: bool,
+}
+
+/// Le repli fichier n'existe que sous Linux (et dans les binaires de test).
+const REPLI: bool = cfg!(any(target_os = "linux", debug_assertions));
+
+impl Systeme {
+    pub fn nouveau(dossier: &Path) -> Systeme {
+        let demande = std::env::var("MAXXER_TOKEN_STORE").is_ok_and(|v| v == "file");
+        Systeme {
+            fichier: dossier.join("token"),
+            temoin: dossier.join("trousseau"),
+            fichier_seul: cfg!(debug_assertions) && demande,
+        }
+    }
+
+    fn ecrire_fichier(&self, jeton: &str) -> io::Result<()> {
+        if let Some(parent) = self.fichier.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        #[cfg(unix)]
+        let droits = Some(std::os::unix::fs::PermissionsExt::from_mode(0o600));
+        #[cfg(not(unix))]
+        let droits = None;
+        remplacer(
+            &self.fichier.with_extension("tmp"),
+            &self.fichier,
+            jeton.as_bytes(),
+            droits,
+        )
+    }
+}
+
+fn entree() -> keyring::Result<keyring::Entry> {
+    keyring::Entry::new(SERVICE, COMPTE)
+}
+
+fn inaccessible(erreur: &keyring::Error) -> String {
+    let remede = if cfg!(target_os = "linux") {
+        " Unlock it. If the keyring is gone, delete the file named 'trousseau' in the maxxer data folder. Run maxxer login again."
+    } else {
+        ""
+    };
+    format!("Could not access the system keyring: {erreur}.{remede}")
+}
+
+impl Magasin for Systeme {
+    fn en_fichier(&self) -> bool {
+        REPLI && self.fichier.exists()
+    }
+
+    fn lire(&self) -> Result<Option<String>, String> {
+        if REPLI {
+            match fs::read_to_string(&self.fichier) {
+                Ok(j) => return Ok(Some(j)),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                Err(e) => return Err(format!("Could not read the token: {e}")),
+            }
+        }
+        if self.fichier_seul {
+            return Ok(None);
+        }
+        match entree().and_then(|e| e.get_password()) {
+            Ok(j) => Ok(Some(j)),
+            Err(keyring::Error::NoEntry) => Ok(None),
+            // Linux sans service de secrets : pas de trousseau, donc pas de jeton.
+            // Avec le témoin, le trousseau est seulement verrouillé ou hors de portée.
+            Err(_) if cfg!(target_os = "linux") && !self.temoin.exists() => Ok(None),
+            Err(e) => Err(inaccessible(&e)),
+        }
+    }
+
+    fn ranger(&self, jeton: &str) -> Result<Rangement, String> {
+        if !self.fichier_seul {
+            match entree().and_then(|e| e.set_password(jeton)) {
+                Ok(()) => {
+                    // `lire` préfère ce fichier : un ancien jeton masquerait le nouveau.
+                    match fs::remove_file(&self.fichier) {
+                        Err(e) if e.kind() != io::ErrorKind::NotFound => {
+                            return Err(format!("Could not delete the previous token: {e}"));
+                        }
+                        _ => {}
+                    }
+                    fs::write(&self.temoin, b"")
+                        .map_err(|e| format!("Could not write the file: {e}"))?;
+                    return Ok(Rangement::Trousseau);
+                }
+                Err(e) if !cfg!(target_os = "linux") || self.temoin.exists() => {
+                    return Err(inaccessible(&e));
+                }
+                Err(_) => {}
+            }
+        }
+        self.ecrire_fichier(jeton)
+            .map_err(|e| format!("Could not save the token: {e}"))?;
+        Ok(Rangement::Fichier)
+    }
+}

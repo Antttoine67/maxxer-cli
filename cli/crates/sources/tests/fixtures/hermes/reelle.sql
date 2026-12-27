@@ -1,0 +1,36 @@
+-- Vraie base de Hermes 2026.9.24 (schéma 35), créée sans réseau avec un faux modèle.
+-- Réduite aux colonnes lues ; le texte des messages est retiré.
+CREATE TABLE sessions (id TEXT PRIMARY KEY, source TEXT NOT NULL, created_source TEXT, parent_session_id TEXT, model_config TEXT);
+INSERT INTO sessions VALUES ('local-a42a05174784e86fa51647030fb5ac3d772c4428a52ec0ef24e84c8c794c9aca', 'oneshot', 'oneshot', NULL, '{}');
+INSERT INTO sessions VALUES ('local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'local', 'cli', NULL, '{}');
+INSERT INTO sessions VALUES ('20261223_191625_6b9099', 'subagent', 'subagent', 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', '{"_delegate_from": "local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172"}');
+INSERT INTO sessions VALUES ('local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'local', 'cli', 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', '{"_branched_from": "local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172", "_fork_after_row_id": 20}');
+CREATE TABLE session_model_usage (session_id TEXT, model TEXT, billing_provider TEXT, task TEXT, api_call_count INTEGER, input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, reasoning_tokens INTEGER, first_seen REAL, last_seen REAL);
+INSERT INTO session_model_usage VALUES ('local-a42a05174784e86fa51647030fb5ac3d772c4428a52ec0ef24e84c8c794c9aca', 'faux-modele', 'custom', '', 1, 400, 50, 600, 0, 20, 1798053366.9263234, 1798053366.9263234);
+INSERT INTO session_model_usage VALUES ('local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'faux-modele', 'custom', '', 4, 1600, 200, 2400, 0, 80, 1798053380.5072775, 1798053387.6108534);
+INSERT INTO session_model_usage VALUES ('local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'faux-modele', 'custom', 'title_generation', 1, 400, 50, 600, 0, 20, 1798053380.5335062, 1798053380.5335062);
+INSERT INTO session_model_usage VALUES ('20261223_191625_6b9099', 'faux-modele', 'custom', '', 1, 400, 50, 600, 0, 20, 1798053385.5055475, 1798053385.5055475);
+INSERT INTO session_model_usage VALUES ('local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'faux-modele', 'custom', '', 1, 400, 50, 600, 0, 20, 1798053397.9659135, 1798053397.9659135);
+CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id TEXT, role TEXT, timestamp REAL, message_uid TEXT, display_kind TEXT, display_metadata TEXT, _compressed_summary INTEGER NOT NULL DEFAULT 0);
+INSERT INTO messages VALUES (1, 'local-a42a05174784e86fa51647030fb5ac3d772c4428a52ec0ef24e84c8c794c9aca', 'user', 1798053366.511687, '2a217136e1bf4e209a04761df69bf0d7', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (2, 'local-a42a05174784e86fa51647030fb5ac3d772c4428a52ec0ef24e84c8c794c9aca', 'assistant', 1798053366.9201148, '9b87f07c53cc4525bf575a4d8f4b8203', NULL, '{}', 0);
+INSERT INTO messages VALUES (3, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'user', 1798053380.336689, 'cb403057c62e4593b4f2848596df029f', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (4, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'assistant', 1798053380.5007002, 'e1d88692491d4758ad6007d837331717', NULL, '{}', 0);
+INSERT INTO messages VALUES (5, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'user', 1798053385.112432, '06762fbdd8be4e558bca077d1cdb5150', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (6, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'assistant', 1798053385.2165377, '7f03b1406597415b961371ade85da21e', NULL, '{}', 0);
+INSERT INTO messages VALUES (7, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'tool', 1798053385.3034453, '4f1e91359af348f49c09f8fd8a944711', NULL, NULL, 0);
+INSERT INTO messages VALUES (8, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'assistant', 1798053385.3712745, 'b978934eea334a44b70789eec57d6431', NULL, '{}', 0);
+INSERT INTO messages VALUES (9, '20261223_191625_6b9099', 'user', 1798053385.319834, '568c817fb1a14f4e97b8861744652748', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (10, '20261223_191625_6b9099', 'assistant', 1798053385.503255, 'fd70c7482e0f4528944f8a20479d3a81', NULL, '{}', 0);
+INSERT INTO messages VALUES (11, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'user', 1798053387.490692, '86cb8c9854b943d9a9f78ad17d9e6a72', 'async_delegation_complete', '{}', 0);
+INSERT INTO messages VALUES (12, 'local-2e527b3650ca7210146d59993bfcdfe2bf39e16af85b81b92ce583874c771172', 'assistant', 1798053387.6047754, 'a79c518b8d874980bd620a4badc4a16e', NULL, '{}', 0);
+INSERT INTO messages VALUES (13, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'user', 1798053380.336689, 'cb403057c62e4593b4f2848596df029f', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (14, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'assistant', 1798053380.5007002, 'e1d88692491d4758ad6007d837331717', NULL, '{}', 0);
+INSERT INTO messages VALUES (15, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'user', 1798053385.112432, '06762fbdd8be4e558bca077d1cdb5150', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (16, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'assistant', 1798053385.2165377, '7f03b1406597415b961371ade85da21e', NULL, '{}', 0);
+INSERT INTO messages VALUES (17, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'tool', 1798053385.3034453, '4f1e91359af348f49c09f8fd8a944711', NULL, NULL, 0);
+INSERT INTO messages VALUES (18, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'assistant', 1798053385.3712745, 'b978934eea334a44b70789eec57d6431', NULL, '{}', 0);
+INSERT INTO messages VALUES (19, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'user', 1798053387.490692, '86cb8c9854b943d9a9f78ad17d9e6a72', 'async_delegation_complete', '{}', 0);
+INSERT INTO messages VALUES (20, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'assistant', 1798053387.6047754, 'a79c518b8d874980bd620a4badc4a16e', NULL, '{}', 0);
+INSERT INTO messages VALUES (21, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'user', 1798053397.701688, '160a875ce00e4f72b3dc7bde2a9e4579', NULL, '{"presentation": "user"}', 0);
+INSERT INTO messages VALUES (22, 'local-e730ff02841c641a04c2a124077d013f954ace62343f993309053f65ee8f514c', 'assistant', 1798053397.9580147, 'd53ee0f06ff94a60aff2ca16521393c7', NULL, '{}', 0);
